@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>React | Componentes Funcionales</title>
+    
+    <!-- Fuentes e Iconos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- GSAP Core (para animación suave de entrada) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        :root {
+            --bg-dark: #0a0c10;
+            --card-bg: #0f1117;
+            --react-blue: #61DAFB;
+            --react-light: #8ad4ff;
+            --react-cyan: #b3e4ff;
+            --text-light: #ffffff;
+            --text-muted: #9ca3af;
+            --border-subtle: #2a2f3a;
+            --font-main: 'Outfit', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+            --safe-margin: clamp(24px, 8vw, 48px);
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-dark);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Contenedor único: solo la portada */
+        .hero-portada {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow-y: auto;
+            background-color: var(--card-bg);
+            background-image: 
+                radial-gradient(circle at 70% 80%, rgba(97, 218, 251, 0.08) 0%, rgba(0, 0, 0, 0) 70%),
+                linear-gradient(rgba(97, 218, 251, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(97, 218, 251, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+            background-position: 0 0;
+            background-repeat: no-repeat, repeat, repeat;
+            scrollbar-width: thin;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 0 var(--safe-margin);
+        }
+        .hero-portada::-webkit-scrollbar {
+            width: 3px;
+            background: transparent;
+        }
+        .hero-portada::-webkit-scrollbar-thumb {
+            background: var(--react-blue);
+            border-radius: 3px;
+        }
+
+        /* Elementos flotantes de fondo (texto decorativo) */
+        .bg-text {
+            position: absolute;
+            color: rgba(97, 218, 251, 0.03);
+            font-family: monospace;
+            font-size: 12px;
+            z-index: 0;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .bg-text i {
+            margin-right: 4px;
+        }
+
+        .content-wrapper {
+            width: 100%;
+            max-width: 540px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            position: relative;
+            margin: 20px 0;
+            text-align: left;
+            align-items: flex-start;
+        }
+
+        .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        h1 {
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, var(--react-blue), var(--react-light), var(--react-cyan));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(97, 218, 251, 0.3);
+            font-size: clamp(2.8rem, 10vw, 4.8rem);
+            line-height: 1.1;
+        }
+
+        p {
+            line-height: 1.4;
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .badge {
+            background: rgba(97, 218, 251, 0.12);
+            color: var(--react-blue);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: 1px solid rgba(97, 218, 251, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            width: fit-content;
+            letter-spacing: 0.5px;
+        }
+        .badge i {
+            font-size: 0.7rem;
+        }
+
+        .react-logo svg {
+            width: 52px;
+            height: 52px;
+            filter: drop-shadow(0 0 8px rgba(97, 218, 251, 0.5));
+        }
+
+        /* Elementos que entran con animación */
+        .animate-content {
+            opacity: 0;
+            will-change: transform, opacity, filter;
+        }
+
+        /* Código inline sutil */
+        code {
+            font-family: var(--font-code);
+            background: rgba(97, 218, 251, 0.1);
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 0.85em;
+            color: var(--react-light);
+        }
+
+        @media (max-width: 480px) {
+            .content-wrapper {
+                gap: 10px;
+                margin: 12px 0;
+                max-width: 100%;
+            }
+            p {
+                font-size: 0.9rem;
+            }
+            .react-logo svg {
+                width: 42px;
+                height: 42px;
+            }
+            h1 {
+                font-size: clamp(2.2rem, 8vw, 3.8rem);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="hero-portada">
+    <!-- Elementos decorativos de fondo con temática de componentes funcionales -->
+    <div class="bg-text" style="top: 10%; left: 8%;"><i class="fas fa-code"></i> const MiComp = () => {}</div>
+    <div class="bg-text" style="top: 30%; right: 12%;"><i class="fas fa-crown"></i> Hooks · useState · useEffect</div>
+    <div class="bg-text" style="bottom: 20%; left: 12%;"><i class="fas fa-arrow-right"></i> Simplicidad y poder</div>
+    
+    <div class="content-wrapper">
+        <div class="react-logo animate-content">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="-120 -120 240 240" width="64" height="64">
+                <circle cx="0" cy="0" r="20.5" fill="#61dafb" />
+                <g fill="none" stroke="#61dafb" stroke-width="15">
+                    <ellipse rx="110" ry="42" />
+                    <ellipse rx="110" ry="42" transform="rotate(60)" />
+                    <ellipse rx="110" ry="42" transform="rotate(120)" />
+                </g>
+            </svg>
+        </div>
+        <span class="label animate-content">React · Functional Components</span>
+        <div class="badge animate-content"><i class="fas fa-rocket"></i> Hooks · Declarativo · Reutilizable</div>
+        <h1 class="animate-content">
+            Componentes Funcionales
+        </h1>
+        <p class="animate-content">Olvida las clases y el <code>this</code>. Con <strong>componentes funcionales</strong> y <strong>React Hooks</strong> obtienes código más limpio, fácil de testear y con todo el poder del estado y ciclo de vida.</p>
+    </div>
+</div>
+
+<script>
+    // Animación de entrada para los elementos .animate-content de la portada
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof gsap === 'undefined') return;
+
+        const elements = document.querySelectorAll('.animate-content');
+        if (elements.length === 0) return;
+
+        // Efecto de entrada atractivo: desplazamiento + blur + escala ligera
+        gsap.set(elements, {
+            x: -40,
+            opacity: 0,
+            filter: "blur(6px)"
+        });
+        
+        gsap.to(elements, {
+            x: 0,
+            opacity: 1,
+            filter: "blur(0px)",
+            duration: 0.7,
+            stagger: {
+                amount: 0.25,
+                from: "start",
+                grid: "auto",
+                ease: "power2.out"
+            },
+            ease: "back.out(0.5)",
+            overwrite: true
+        });
+        
+        // Animación especial para el logo
+        const logo = document.querySelector('.react-logo');
+        if (logo) {
+            gsap.fromTo(logo, 
+                { scale: 0.8, rotation: -10, opacity: 0 },
+                { scale: 1, rotation: 0, opacity: 1, duration: 0.6, delay: 0.1, ease: "elastic.out(1, 0.5)" }
+            );
+        }
+        
+        // Efecto de brillo en el título
+        const title = document.querySelector('h1');
+        if (title && gsap) {
+            gsap.to(title, {
+                textShadow: "0 0 25px rgba(97, 218, 251, 0.5)",
+                duration: 1.8,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut"
+            });
+        }
+    });
+</script>
+</body>
+</html>
